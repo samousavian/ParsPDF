@@ -22,21 +22,20 @@
       </button>
     </div>
 
-    <!-- Center Command & Search Pill -->
-    <div class="topbar-center" data-tauri-drag-region>
-      <button id="btnCommandBar" class="command-pill" title="جستجو یا فرمان سریع (Ctrl+K)">
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
-          <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-        <span id="commandPillLabel">جستجو در متن فارسی یا فرمان سریع...</span>
-        <kbd>Ctrl+K</kbd>
-      </button>
-    </div>
-
     <!-- Left Quick Actions & Frameless Window Controls -->
     <div class="topbar-left">
       <div class="quick-actions">
+        <button id="btnSearchToggle" class="ghost-btn" title="جستجو در متن فارسی (Ctrl+F)" disabled>
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+            <circle cx="9" cy="9" r="5.4" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btnCommandBar" class="ghost-btn" title="فرمان سریع (Ctrl+K)">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+            <path d="M11 2.5L4.8 11h5.1L9 17.5 15.2 9h-5.1L11 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <button id="btnUndo" class="ghost-btn" title="بازگردانی (Ctrl+Z)" disabled>
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><path d="M7 6L3 10l4 4M3.5 10H12a4.5 4.5 0 1 1 0 9h-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>

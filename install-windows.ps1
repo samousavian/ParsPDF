@@ -10,7 +10,7 @@ $PersianSubtitle = [regex]::Unescape("\u0648\u06CC\u0631\u0627\u06CC\u0634\u06AF
 $AppDisplayDesc = "ParsPDF - $PersianSubtitle"
 $DocTypeDesc = [regex]::Unescape("\u0633\u0646\u062F PDF (ParsPDF)")
 $AppId = "com.amir.parspdf"
-$AppVersion = "0.1.1"
+$AppVersion = "0.1.2"
 $Publisher = "ParsPDF"
 
 $RepoRoot = $PSScriptRoot

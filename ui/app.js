@@ -37,8 +37,8 @@
   const el = {
     tabsContainer: document.getElementById("tabsContainer"),
     btnOpenPdf: document.getElementById("btnOpenPdf"),
+    btnSearchToggle: document.getElementById("btnSearchToggle"),
     btnCommandBar: document.getElementById("btnCommandBar"),
-    commandPillLabel: document.getElementById("commandPillLabel"),
     btnUndo: document.getElementById("btnUndo"),
     btnRedo: document.getElementById("btnRedo"),
     btnCopyPersian: document.getElementById("btnCopyPersian"),
@@ -229,11 +229,18 @@
   function renderAllChrome() {
     // Tabs
     el.tabsContainer.innerHTML = "";
+    let activeTabEl = null;
     for (const t of state.tabs) {
       const s = t.summary;
+      const isActive = s.doc_id === state.activeDocId;
       const btn = document.createElement("div");
-      btn.className = `tab-pill ${s.doc_id === state.activeDocId ? "active" : ""}`;
+      btn.className = `tab-pill ${isActive ? "active" : ""}`;
+      btn.title = s.title;
       btn.onclick = () => switchTab(s.doc_id);
+      btn.onauxclick = (e) => {
+        if (e.button === 1) closeTab(s.doc_id, e);
+      };
+      if (isActive) activeTabEl = btn;
 
       if (s.dirty) {
         const dot = document.createElement("span");
@@ -257,6 +264,12 @@
       el.tabsContainer.appendChild(btn);
     }
 
+    if (activeTabEl) {
+      requestAnimationFrame(() => {
+        activeTabEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+      });
+    }
+
     const active = getActiveTab();
     const hasDoc = Boolean(active);
 
@@ -264,8 +277,11 @@
     el.pdfViewport.classList.toggle("hidden", !hasDoc);
     el.floatingDock.classList.toggle("hidden", !hasDoc);
     el.zoomPill.classList.toggle("hidden", !hasDoc);
+    el.btnSearchToggle.disabled = !hasDoc;
 
     if (!hasDoc) {
+      el.floatingSearchBar.classList.add("hidden");
+      el.btnSearchToggle.classList.remove("active");
       el.pageCapsule.classList.add("hidden");
       el.btnExpandCapsule.classList.add("hidden");
       el.toolSubBar.classList.add("hidden");
@@ -1355,12 +1371,14 @@
   function openSearchBar() {
     if (!getActiveTab()) return;
     el.floatingSearchBar.classList.remove("hidden");
+    el.btnSearchToggle.classList.add("active");
     el.searchInput.focus();
     el.searchInput.select();
   }
 
   function closeSearchBar() {
     el.floatingSearchBar.classList.add("hidden");
+    el.btnSearchToggle.classList.remove("active");
     const active = getActiveTab();
     if (active) {
       active.search = { query: "", matches: [], activeIdx: -1 };
@@ -1613,7 +1631,24 @@
     el.btnWelcomeOpen.onclick = triggerOpenPdfs;
     el.btnWelcomeSample.onclick = triggerOpenSample;
     el.btnWelcomeMerge.onclick = openMergeStudio;
+    el.btnSearchToggle.onclick = () => {
+      if (el.floatingSearchBar.classList.contains("hidden")) {
+        openSearchBar();
+      } else {
+        closeSearchBar();
+      }
+    };
     el.btnCommandBar.onclick = openCommandPalette;
+    el.tabsContainer.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          el.tabsContainer.scrollBy({ left: -e.deltaY, behavior: "auto" });
+        }
+      },
+      { passive: false }
+    );
 
     el.btnUndo.onclick = async () => {
       const active = getActiveTab();

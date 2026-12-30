@@ -1,6 +1,6 @@
 [package]
 name = "parspdf"
-version = "0.1.1"
+version = "0.1.2"
 description = "ParsPDF — Ultra-Fast Modern Persian PDF Viewer & Editor"
 authors = ["Amir"]
 edition = "2021"
