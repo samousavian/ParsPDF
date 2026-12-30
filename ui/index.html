@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پارس پی‌دی‌اف — ParsPDF</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Frameless Minimal Header (Design 2) -->
+  <header class="topbar" data-tauri-drag-region>
+    <div class="topbar-right" data-tauri-drag-region>
+      <div class="brand-pill" data-tauri-drag-region title="پارس پی‌دی‌اف — موتور بومی Rust">
+        <span class="brand-dot"></span>
+        <span class="brand-text">پارس PDF</span>
+      </div>
+
+      <div id="tabsContainer" class="pill-tabs" role="tablist"></div>
+
+      <button id="btnOpenPdf" class="icon-pill" title="باز کردن فایل PDF (Ctrl+O)">
+        <svg viewBox="0 0 20 20" width="15" height="15"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <!-- Center Command & Search Pill -->
+    <div class="topbar-center" data-tauri-drag-region>
+      <button id="btnCommandBar" class="command-pill" title="جستجو یا فرمان سریع (Ctrl+K)">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none">
+          <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span id="commandPillLabel">جستجو در متن فارسی یا فرمان سریع...</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+
+    <!-- Left Quick Actions & Frameless Window Controls -->
+    <div class="topbar-left">
+      <div class="quick-actions">
+        <button id="btnUndo" class="ghost-btn" title="بازگردانی (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><path d="M7 6L3 10l4 4M3.5 10H12a4.5 4.5 0 1 1 0 9h-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnRedo" class="ghost-btn" title="انجام مجدد (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><path d="M13 6l4 4-4 4M16.5 10H8a4.5 4.5 0 1 0 0 9h1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnCopyPersian" class="ghost-btn text-chip" title="کپی هوشمند و اصلاح‌شده متن فارسی صفحه فعلی">
+          <span>کپی فارسی</span>
+        </button>
+        <button id="btnSmartInvert" class="ghost-btn" title="معکوس‌سازی هوشمند رنگ صفحه برای مطالعه شبانه">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><path d="M14.5 12.8A6 6 0 0 1 7.2 5.5a6 6 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btnThemeToggle" class="ghost-btn" title="تغییر پوسته روشن / تیره">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnSavePdf" class="save-pill" title="ذخیره تغییرات (Ctrl+S)" disabled>
+          <span>ذخیره</span>
+        </button>
+      </div>
+
+      <div class="win-controls">
+        <button id="winMin" class="win-btn" title="کوچک کردن">
+          <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button id="winMax" class="win-btn" title="بزرگ‌نمایی">
+          <svg viewBox="0 0 12 12" width="11" height="11"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button id="winClose" class="win-btn win-close" title="بستن">
+          <svg viewBox="0 0 12 12" width="11" height="11"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Inline Search Bar (appears under topbar on Ctrl+F) -->
+  <div id="floatingSearchBar" class="floating-search hidden">
+    <input id="searchInput" type="text" placeholder="جستجوی هوشمند فارسی (ی/ک، اعداد، بدون نیم‌فاصله)..." autocomplete="off">
+    <span id="searchStats" class="search-stats">۰ نتیجه</span>
+    <button id="btnSearchPrev" class="mini-icon-btn" title="قبلی (Shift+Enter)">▲</button>
+    <button id="btnSearchNext" class="mini-icon-btn" title="بعدی (Enter)">▼</button>
+    <button id="btnSearchClose" class="mini-icon-btn" title="بستن (Esc)">✕</button>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="workspace">
+    <!-- Empty / Welcome Launchpad -->
+    <section id="welcomeView" class="welcome-view">
+      <div class="welcome-card">
+        <div class="welcome-badge">موتور بومی Rust + PDFium + HarfBuzz</div>
+        <h1>پارس پی‌دی‌اف</h1>
+        <p>مشاهده، درج متن فارسی استاندارد، حاشیه‌نویسی، برش، چرخش، مدیریت صفحات و ادغام فایل‌های PDF با سرعت آنی.</p>
+        <div class="welcome-actions">
+          <button id="btnWelcomeOpen" class="primary-action-btn">
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3l2 2h4A2.5 2.5 0 0 1 17 8.5v6a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-8Z" stroke="currentColor" stroke-width="1.6"/></svg>
+            <span>باز کردن فایل PDF</span>
+          </button>
+          <button id="btnWelcomeSample" class="secondary-action-btn">
+            <span>باز کردن سند نمونه فارسی (۳ صفحه)</span>
+          </button>
+          <button id="btnWelcomeMerge" class="secondary-action-btn">
+            <span>ادغام چند فایل PDF...</span>
+          </button>
+        </div>
+        <div class="shortcut-hints">
+          <span><kbd>Ctrl+O</kbd> باز کردن</span>
+          <span><kbd>Ctrl+K</kbd> فرمان سریع</span>
+          <span><kbd>Ctrl+F</kbd> جستجوی فارسی</span>
+          <span><kbd>Ctrl+Z</kbd> بازگردانی آنی</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spacious PDF Scroll Viewport -->
+    <div id="pdfViewport" class="pdf-viewport hidden">
+      <div id="pagesStage" class="pages-stage"></div>
+    </div>
+
+    <!-- Floating Auto-Hide Page Capsule (Right side in RTL — Design 2) -->
+    <aside id="pageCapsule" class="page-capsule hidden">
+      <div class="capsule-header">
+        <span id="capsuleCounter" class="capsule-counter">۱ / ۱</span>
+        <button id="btnToggleCapsule" class="mini-icon-btn" title="جمع کردن نوار صفحات">❯</button>
+      </div>
+      <div id="capsuleList" class="capsule-list"></div>
+      <button id="btnOpenGridFromCapsule" class="capsule-grid-btn" title="باز کردن میز مدیریت صفحات و ادغام">
+        <span>نمای شبکه‌ای ⊞</span>
+      </button>
+    </aside>
+
+    <!-- Collapsed Capsule Trigger Pill -->
+    <button id="btnExpandCapsule" class="capsule-collapsed-pill hidden" title="نمایش کپسول صفحات">
+      <span id="collapsedPageLabel">۱ / ۱</span>
+      <span>❮</span>
+    </button>
+
+    <!-- Floating Zoom & Speed Micro-Pill (Bottom-Left) -->
+    <div id="zoomPill" class="zoom-pill hidden">
+      <button id="btnZoomOut" class="mini-icon-btn" title="کوچک‌نمایی">−</button>
+      <button id="btnZoomReset" class="zoom-readout" title="بازنشانی به ۱۰۰٪">۱۰۰٪</button>
+      <button id="btnZoomIn" class="mini-icon-btn" title="بزرگ‌نمایی">+</button>
+      <span class="pill-sep"></span>
+      <span id="perfBadge" class="perf-badge" title="زمان آخرین عملیات موتور Rust">آماده</span>
+    </div>
+
+    <!-- Contextual Sub-Toolbar above Floating Dock (Highlighter swatches / Signature status) -->
+    <div id="toolSubBar" class="tool-subbar hidden"></div>
+
+    <!-- Floating Bottom Island Dock (Design 2 centerpiece) -->
+    <nav id="floatingDock" class="floating-dock hidden" aria-label="ابزارهای ویرایش PDF">
+      <button class="dock-btn active" data-tool="select" title="حالت مطالعه و انتخاب (V)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M5.5 3.5l10 6.5-4.5 1.3-2.2 4.7-3.3-12.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>مطالعه</span>
+      </button>
+
+      <button class="dock-btn" data-tool="text" title="درج متن فارسی راست‌به‌چپ با شکل‌دهی HarfBuzz (T)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M4 5h12M10 5v11M7 16h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>متن فارسی</span>
+      </button>
+
+      <button class="dock-btn" data-tool="highlight" title="کشیدن هایلایت شفاف روی متن (H)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M12.5 3.5l4 4-7.5 7.5H5v-4l7.5-7.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.5 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>هایلایت</span>
+      </button>
+
+      <button class="dock-btn" data-tool="signature" title="درج امضای شفاف یا مهر اداری فارسی (S)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M3 14.5c2.2-3.5 3.8-4.5 4.6-1.2.6 2.3 2.1.6 3.4-1.3 1.2-1.7 2 .4 3.1.8 1 .3 2-.5 2.9-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>امضا و مهر</span>
+      </button>
+
+      <span class="dock-divider"></span>
+
+      <button class="dock-btn" data-tool="crop" title="برش صفحه تکی یا گروهی (C)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M6 2.5v11.5h11.5M2.5 6H14v11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>برش</span>
+      </button>
+
+      <button id="btnDockRotate" class="dock-btn" title="چرخش ۹۰ درجه ساعت‌گرد صفحه فعلی (Shift+کلیک = پادساعت‌گرد)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M15.5 8.5A6 6 0 1 0 16 12M15.8 4.5v4h-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>چرخش</span>
+      </button>
+
+      <button id="btnDockDeletePage" class="dock-btn danger-hover" title="حذف صفحه فعلی">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M4.5 6h11M8 6V4.2h4V6m-5.5 0l.7 10h5.6l.7-10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>حذف صفحه</span>
+      </button>
+
+      <span class="dock-divider"></span>
+
+      <button id="btnDockMerge" class="dock-btn" title="ادغام چند فایل PDF با یکدیگر">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><path d="M4 5l5 5-5 5M10 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>ادغام فایل‌ها</span>
+      </button>
+
+      <button id="btnDockGrid" class="dock-btn accent-subtle" title="میز مدیریت صفحات: جابجایی، چرخش گروهی، برش و حذف (G)">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none"><rect x="3" y="3" width="5.5" height="5.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.3" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>میز صفحات</span>
+      </button>
+    </nav>
+  </main>
+
+  <!-- Modal 1: Page Studio Lightbox Grid (Phase 3: Reorder, Rotate, Crop, Delete, Insert PDF) -->
+  <div id="pageStudioModal" class="modal-backdrop hidden">
+    <div class="studio-modal">
+      <div class="studio-header">
+        <div class="studio-title-group">
+          <h2>میز مدیریت صفحات</h2>
+          <span class="studio-hint">صفحات را برای جابجایی بکشید و رها کنید (Drag &amp; Drop) یا چند صفحه را برای عملیات گروهی انتخاب نمایید.</span>
+        </div>
+        <button id="btnCloseStudio" class="ghost-btn">بستن ✕</button>
+      </div>
+
+      <div class="studio-toolbar">
+        <div class="studio-select-pills">
+          <button id="btnSelectAllPages" class="chip-btn">انتخاب همه</button>
+          <button id="btnSelectOddPages" class="chip-btn">صفحات فرد</button>
+          <button id="btnSelectEvenPages" class="chip-btn">صفحات زوج</button>
+          <button id="btnClearPageSelection" class="chip-btn">لغو انتخاب</button>
+          <span id="studioSelCount" class="sel-badge">۰ صفحه انتخاب‌شده</span>
+        </div>
+
+        <div class="studio-action-pills">
+          <button id="btnStudioInsertPdf" class="chip-btn accent-chip">+ افزودن PDF دیگر در اینجا</button>
+          <button id="btnStudioRotateCW" class="chip-btn">چرخش ۹۰° ↻</button>
+          <button id="btnStudioRotateCCW" class="chip-btn">چرخش ۹۰° ↺</button>
+          <button id="btnStudioResetCrop" class="chip-btn">بازنشانی برش</button>
+          <button id="btnStudioDelete" class="chip-btn danger-chip">حذف انتخاب‌شده‌ها</button>
+        </div>
+      </div>
+
+      <!-- Precision Margin Crop Strip inside Page Studio -->
+      <div class="studio-crop-strip">
+        <span>برش عددی حاشیه‌ها (درصد از هر لبه):</span>
+        <label>بالا <input id="numCropTop" type="number" min="0" max="45" value="8">٪</label>
+        <label>پایین <input id="numCropBottom" type="number" min="0" max="45" value="8">٪</label>
+        <label>راست <input id="numCropRight" type="number" min="0" max="45" value="6">٪</label>
+        <label>چپ <input id="numCropLeft" type="number" min="0" max="45" value="6">٪</label>
+        <button id="btnStudioApplyMarginCrop" class="chip-btn accent-chip">اعمال برش روی انتخاب‌شده‌ها ✓</button>
+      </div>
+
+      <div id="studioGrid" class="studio-grid"></div>
+
+      <div class="studio-footer">
+        <span id="studioOrderStatus" class="studio-hint">ترتیب فعلی صفحات</span>
+        <div class="studio-footer-btns">
+          <button id="btnStudioApplyOrder" class="primary-action-btn hidden">ثبت ترتیب جدید صفحات ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Multi-PDF Merge Studio -->
+  <div id="mergeModal" class="modal-backdrop hidden">
+    <div class="dialog-card merge-dialog">
+      <div class="studio-header">
+        <div>
+          <h2>ادغام چند فایل PDF (Merge)</h2>
+          <span class="studio-hint">ترتیب فایل‌ها را مشخص کنید؛ می‌توانید فقط بازه خاصی از صفحات هر فایل (مثلاً <code>1-3,5</code>) را ادغام نمایید.</span>
+        </div>
+        <button id="btnCloseMerge" class="ghost-btn">✕</button>
+      </div>
+
+      <div class="merge-controls">
+        <button id="btnAddMergeFiles" class="chip-btn accent-chip">+ انتخاب فایل‌های PDF از ویندوز</button>
+        <button id="btnAddOpenTabsToMerge" class="chip-btn">+ افزودن تب‌های باز فعلی</button>
+      </div>
+
+      <div id="mergeList" class="merge-list"></div>
+
+      <div class="dialog-footer">
+        <button id="btnAppendToCurrent" class="secondary-action-btn">افزودن فایل به انتهای سند فعلی...</button>
+        <button id="btnExecuteMerge" class="primary-action-btn">ساخت PDF ادغام‌شده در تب جدید ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Signature & Official Persian Stamp Studio -->
+  <div id="signatureModal" class="modal-backdrop hidden">
+    <div class="dialog-card sig-dialog">
+      <div class="studio-header">
+        <div>
+          <h2>طراحی امضای شفاف و مهر اداری فارسی</h2>
+          <span class="studio-hint">امضای خود را بکشید یا مهر فارسی بسازید، سپس مکان آن را روی صفحه مشخص کنید.</span>
+        </div>
+        <button id="btnCloseSig" class="ghost-btn">✕</button>
+      </div>
+
+      <div class="sig-toolbar">
+        <div class="sig-colors">
+          <button class="color-dot active" data-ink="#1D4ED8" style="background:#1D4ED8" title="آبی خودکاری"></button>
+          <button class="color-dot" data-ink="#0F172A" style="background:#0F172A" title="مشکی رسمی"></button>
+          <button class="color-dot" data-ink="#DC2626" style="background:#DC2626" title="قرمز مهر"></button>
+          <button class="color-dot" data-ink="#047857" style="background:#047857" title="سبز تایید"></button>
+        </div>
+        <div class="sig-stamps">
+          <button class="chip-btn stamp-preset" data-stamp="تایید شد">مهر: تایید شد</button>
+          <button class="chip-btn stamp-preset" data-stamp="کپی برابر اصل">کپی برابر اصل</button>
+          <button class="chip-btn stamp-preset" data-stamp="محرمانه">محرمانه</button>
+        </div>
+        <button id="btnClearSigCanvas" class="chip-btn">پاک کردن بوم</button>
+      </div>
+
+      <div class="sig-canvas-wrap">
+        <canvas id="sigPadCanvas" width="560" height="200"></canvas>
+      </div>
+
+      <div class="dialog-footer">
+        <label class="secondary-action-btn file-label">
+          <span>بارگذاری تصویر PNG شفاف...</span>
+          <input id="sigFileInput" type="file" accept="image/png" hidden>
+        </label>
+        <button id="btnUseSignature" class="primary-action-btn">قرار دادن روی صفحه ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Command Palette (Ctrl+K) -->
+  <div id="commandModal" class="modal-backdrop hidden">
+    <div class="command-modal">
+      <input id="cmdInput" type="text" placeholder="جستجوی فرمان یا شماره صفحه (مثلاً: برش، ادغام، متن، صفحه 2)..." autocomplete="off">
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastPill" class="toast-pill hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

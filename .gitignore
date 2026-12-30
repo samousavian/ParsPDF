@@ -1,0 +1,11 @@
+# Prebuilt portable output & Cargo build directories
+/bin/
+/target/
+/src-tauri/target/
+
+# OS & editor files
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
